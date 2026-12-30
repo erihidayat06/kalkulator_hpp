@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Kalkulator HPP</title>
+    <meta
+      name="claude:search"
+      content="Kalkulator HPP (harga pokok produksi) per produk. Isi nama produk, bahan, biaya operasional, dan jumlah hasil produksi untuk melihat modal per satuan."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3ef;
+        --card: #fff;
+        --ink: #14332b;
+        --mut: #52685f;
+        --line: #c5d3cb;
+        --acc: #14664f;
+        --hi: #ffd257;
+        --hiink: #14332b;
+        box-sizing: border-box;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #0f1d19;
+          --card: #172a24;
+          --ink: #e6f1eb;
+          --mut: #9db5aa;
+          --line: #31493f;
+          --acc: #6fd0ae;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1d19;
+        --card: #172a24;
+        --ink: #e6f1eb;
+        --mut: #9db5aa;
+        --line: #31493f;
+        --acc: #6fd0ae;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 "Bricolage Grotesque",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        padding: calc(env(safe-area-inset-top, 0px) + 40px) 16px 16px;
+      }
+      header > div {
+        max-width: 608px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      main {
+        max-width: 640px;
+        margin: auto;
+        padding: 0 16px 40px;
+      }
+      h2 {
+        font-size: 1.05rem;
+        margin: 0 0 10px;
+      }
+      section {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .jual {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        margin-top: 10px;
+        border-radius: 14px;
+        color: #fff;
+        background: #1d5fa8;
+      }
+      .jual:nth-of-type(2) {
+        background: #14664f;
+      }
+      .jual:nth-of-type(3) {
+        background: #8a3b8f;
+      }
+      .jual label {
+        color: #fff;
+        font-weight: 800;
+      }
+      .jual input {
+        background: #fff;
+        color: #14332b;
+        border: 0;
+      }
+      .jual div {
+        text-align: right;
+        min-width: 0;
+      }
+      .jual b {
+        display: block;
+        font-size: 1.6rem;
+        overflow-wrap: anywhere;
+      }
+      .jual small {
+        display: inline-block;
+        background: #fff;
+        color: #14332b;
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 8px;
+        padding: 5px 10px;
+        margin-top: 4px;
+      }
+      .jual small:empty {
+        display: none;
+      }
+      #addB,
+      #addO,
+      #reset {
+        width: 100%;
+        min-height: 48px;
+      }
+      #addB,
+      #addO {
+        border-style: dashed;
+      }
+      #reset {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      .sub {
+        color: var(--acc);
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--mut);
+      }
+      input,
+      select {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 12px;
+        min-height: 48px;
+        margin-top: 4px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--acc);
+        outline-offset: 1px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 10px;
+        padding: 12px 0;
+        border-top: 1px dashed var(--line);
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        grid-column: 1/-1;
+      }
+      button {
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 8px 14px;
+        border: 1px solid var(--acc);
+        background: none;
+        color: var(--acc);
+      }
+      .del {
+        border: 0;
+        padding: 4px;
+        font-weight: 500;
+        color: var(--mut);
+      }
+      #hasil {
+        background: var(--hi);
+        color: var(--hiink);
+        border: 0;
+      }
+      #hasil div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 3px 0;
+      }
+      #hpp {
+        display: block;
+        font-size: 2.4rem;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        letter-spacing: -0.02em;
+        font-size: 1.8rem;
+      }
+      section {
+        border-radius: 22px;
+        padding: 20px 16px;
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 30px -18px rgba(10, 50, 40, 0.35);
+      }
+      input,
+      select {
+        background: var(--bg);
+        border-color: transparent;
+        border-radius: 14px;
+      }
+      button {
+        border-radius: 999px;
+      }
+      #hasil {
+        background: linear-gradient(135deg, #14332b, #1d6b55);
+        color: #fff;
+        border: 0;
+      }
+      #hpp {
+        font-size: 2.8rem;
+        letter-spacing: -0.03em;
+      }
+      .jual {
+        border-radius: 20px;
+        padding: 18px 16px;
+        background: linear-gradient(135deg, #d93636, #a81f2d);
+      }
+      .jual:nth-of-type(2) {
+        background: linear-gradient(135deg, #ffd84d, #ffb81f);
+        color: #2b2100;
+      }
+      .jual:nth-of-type(2) label {
+        color: #2b2100;
+      }
+      .jual:nth-of-type(3) {
+        background: linear-gradient(135deg, #15803d, #0d5c2e);
+      }
+      .jual small {
+        border-radius: 999px;
+        padding: 5px 14px;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      nav button {
+        flex: 1;
+        min-height: 44px;
+      }
+      nav button[aria-pressed="true"] {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      #simpanan b {
+        font-size: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      #simpanan p {
+        margin: 6px 0 12px;
+        white-space: pre-line;
+      }
+      #simpanan button {
+        margin-right: 8px;
+      }
+      nav a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 800;
+        padding: 10px;
+        border-radius: 999px;
+        border: 1px solid var(--acc);
+        color: var(--acc);
+      }
+      nav a[aria-current] {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: 0;
+        gap: 0;
+        z-index: 5;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+      }
+      nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 0;
+        font-size: 0.8rem;
+        color: var(--mut);
+      }
+      nav a[aria-current] {
+        background: none;
+        color: var(--acc);
+      }
+      nav svg {
+        width: 56px;
+        height: 30px;
+        padding: 4px 17px;
+        border-radius: 999px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      nav a[aria-current] svg {
+        background: rgba(31, 160, 120, 0.18);
+      }
+      main {
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
+      }
+      dialog {
+        border: 0;
+        border-radius: 24px;
+        padding: 24px;
+        width: min(320px, calc(100% - 40px));
+        background: var(--card);
+        color: var(--ink);
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      }
+      dialog::backdrop {
+        background: rgba(8, 28, 22, 0.55);
+        backdrop-filter: blur(3px);
+      }
+      dialog i {
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: #15803d;
+        color: #fff;
+        font: 800 28px/1 system-ui;
+      }
+      dialog i.tanya {
+        background: #f5b400;
+        color: #2b2100;
+      }
+      dialog i.bahaya {
+        background: #d93636;
+      }
+      dialog h3 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+      }
+      dialog p {
+        margin: 0 0 18px;
+        color: var(--mut);
+        overflow-wrap: anywhere;
+      }
+      dialog div {
+        display: flex;
+        gap: 10px;
+      }
+      dialog button {
+        flex: 1;
+        min-height: 46px;
+      }
+      dialog button.ya {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      #simpan {
+        width: 100%;
+        min-height: 50px;
+        margin-bottom: 10px;
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      #reset {
+        background: none !important;
+        color: var(--acc) !important;
+      }
+      .jual small {
+        font-size: 0.85rem;
+        white-space: nowrap;
+        padding: 5px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><h1>Kalkulator HPP</h1></div>
+    </header>
+    <main>
+      <nav>
+        <a href="index.html" aria-current="page"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="18" rx="2" />
+            <path
+              d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"
+            /></svg
+          >Kalkulator</a
+        ><a href="simpan.html"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z" /></svg
+          >Tersimpan</a
+        >
+      </nav>
+      <div id="kalk">
+        <section>
+          <h2>Nama produk</h2>
+          <input
+            id="nama"
+            aria-label="Nama produk"
+            placeholder="Contoh: Brownies cokelat"
+          />
+        </section>
+        <section>
+          <h2>Bahan</h2>
+          <div id="bahan"></div>
+          <button id="addB">Tambah bahan</button>
+        </section>
+        <section>
+          <h2>Biaya operasional per produksi</h2>
+          <div id="ops"></div>
+          <button id="addO">Tambah biaya</button>
+        </section>
+        <section>
+          <h2>Jumlah produk jadi</h2>
+          <label
+            >Berapa buah/porsi dari sekali produksi?<input
+              id="qty"
+              inputmode="numeric"
+              placeholder="Contoh: 20"
+          /></label>
+        </section>
+        <section id="hasil" aria-live="polite">
+          <h2 id="judul">HPP per produk</h2>
+          <span id="hpp">Rp0</span>
+          <p id="ket"></p>
+          <div><span>Total bahan</span><b id="tb"></b></div>
+          <div><span>Total operasional</span><b id="to"></b></div>
+          <div><span>Total biaya produksi</span><b id="tt"></b></div>
+        </section>
+        <section>
+          <h2>Rekomendasi harga jual</h2>
+          <div class="jual">
+            <label>Hemat (%)<input id="m0" inputmode="decimal" /></label>
+            <div aria-live="polite"><b id="j0"></b><small id="u0"></small></div>
+          </div>
+          <div class="jual">
+            <label>Standar (%)<input id="m1" inputmode="decimal" /></label>
+            <div aria-live="polite"><b id="j1"></b><small id="u1"></small></div>
+          </div>
+          <div class="jual">
+            <label>Premium (%)<input id="m2" inputmode="decimal" /></label>
+            <div aria-live="polite"><b id="j2"></b><small id="u2"></small></div>
+          </div>
+        </section>
+        <button id="simpan">Simpan</button>
+        <button id="reset">Produk baru</button>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const num = (s) => {
+        let t = String(s || "").replace(/[^\d.,]/g, "");
+        if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t) && !t.startsWith("0."))
+          t = t.replace(/\./g, "");
+        return parseFloat(t.replace(",", ".")) || 0;
+      };
+      const U = {
+        gram: ["g", 1],
+        kg: ["g", 1000],
+        ons: ["g", 100],
+        mg: ["g", 0.001],
+        ml: ["ml", 1],
+        liter: ["ml", 1000],
+        pcs: ["pcs", 1],
+        lusin: ["pcs", 12],
+      };
+      const opsi = (list) => list.map((u) => `<option>${u}</option>`).join("");
+      const pilih = (k, label) =>
+        `<label>${label}<select data-k="${k}">${opsi(Object.keys(U))}</select></label>`;
+      function cocok(d) {
+        const a = d.querySelector("[data-k=u1]"),
+          b = d.querySelector("[data-k=u2]");
+        if (!a || b.dataset.f === U[a.value][0]) return;
+        const f = U[a.value][0],
+          lama = b.value;
+        b.dataset.f = f;
+        const list = Object.keys(U).filter((u) => U[u][0] === f);
+        b.innerHTML = opsi(list);
+        b.value = list.includes(lama) ? lama : a.value;
+      }
+      const rp = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+      const field = (k, label, ph, dec, wide) =>
+        `<label class="${wide ? "wide" : ""}">${label}<input data-k="${k}" placeholder="${ph}" ${dec ? 'inputmode="decimal"' : ""}></label>`;
+      function add(type, data = {}) {
+        const d = document.createElement("div");
+        d.className = "row";
+        d.innerHTML =
+          (type === "bahan"
+            ? field("n", "Nama bahan", "Tepung terigu", 0, 1) +
+              field("h", "Harga beli (Rp)", "12.000", 1, 1) +
+              field("i", "Isi kemasan", "1", 1) +
+              pilih("u1", "Satuan kemasan") +
+              field("p", "Jumlah dipakai", "250", 1) +
+              pilih("u2", "Satuan dipakai")
+            : field("n", "Nama biaya", "Gas, listrik, tenaga, kemasan", 0, 1) +
+              field("h", "Biaya (Rp)", "10.000", 1, 1)) +
+          '<div class="foot"><b class="sub">Rp0</b><button class="del">Hapus</button></div>';
+        d.querySelectorAll("input").forEach(
+          (e) => (e.value = data[e.dataset.k] || ""),
+        );
+        if (type === "bahan") {
+          const lama = U[data.s] ? data.s : "gram";
+          d.querySelector("[data-k=u1]").value = data.u1 || lama;
+          cocok(d);
+          d.querySelector("[data-k=u2]").value =
+            data.u2 || (data.u1 ? data.u1 : lama);
+        }
+        d.querySelector(".del").onclick = () => {
+          d.remove();
+          hitung();
+        };
+        $(type).append(d);
+      }
+      let curId = "";
+      const data = () => ({
+        id: curId,
+        n: $("nama").value,
+        q: $("qty").value,
+        b: [...$("bahan").children].map(read),
+        o: [...$("ops").children].map(read),
+        m: [0, 1, 2].map((i) => $("m" + i).value),
+      });
+      const read = (d) =>
+        Object.fromEntries(
+          [...d.querySelectorAll("input,select")].map((e) => [
+            e.dataset.k,
+            e.value,
+          ]),
+        );
+      function hitung() {
+        let tb = 0,
+          to = 0,
+          kurang = false;
+        for (const d of $("bahan").children) {
+          cocok(d);
+          const v = read(d),
+            ok = num(v.i) > 0,
+            c = ok
+              ? (num(v.h) / (num(v.i) * U[v.u1][1])) * (num(v.p) * U[v.u2][1])
+              : 0;
+          if (!ok && num(v.h) > 0) kurang = true;
+          d.querySelector(".sub").textContent = rp(c);
+          tb += c;
+        }
+        for (const d of $("ops").children) {
+          const c = num(read(d).h);
+          d.querySelector(".sub").textContent = rp(c);
+          to += c;
+        }
+        const q = num($("qty").value);
+        $("judul").textContent =
+          "HPP per produk" +
+          ($("nama").value.trim() ? ": " + $("nama").value.trim() : "");
+        $("hpp").textContent = q > 0 ? rp((tb + to) / q) : "Rp0";
+        $("ket").textContent = kurang
+          ? "Isi kemasan bahan masih kosong, jadi bahan itu belum dihitung."
+          : q > 0
+            ? ""
+            : "Isi jumlah produk jadi untuk melihat HPP.";
+        const hpp = q > 0 ? (tb + to) / q : 0,
+          step = hpp < 5000 ? 100 : 500;
+        [0, 1, 2].forEach((i) => {
+          const jual =
+            Math.ceil(
+              Math.round(hpp * (100 + num($("m" + i).value))) / 100 / step,
+            ) * step;
+          $("j" + i).textContent = rp(jual);
+          $("u" + i).textContent =
+            hpp > 0 ? "Untung +" + rp(jual - hpp) + " / produk" : "";
+        });
+        $("tb").textContent = rp(tb);
+        $("to").textContent = rp(to);
+        $("tt").textContent = rp(tb + to);
+        try {
+          localStorage.setItem("hpp", JSON.stringify(data()));
+        } catch (e) {}
+      }
+      function muat(s) {
+        curId = s.id || "";
+        $("nama").value = s.n || "";
+        $("qty").value = s.q || "";
+        [30, 50, 100].forEach((v, i) => ($("m" + i).value = s.m ? s.m[i] : v));
+        $("bahan").innerHTML = $("ops").innerHTML = "";
+        (s.b && s.b.length ? s.b : [{}]).forEach((x) => add("bahan", x));
+        (s.o && s.o.length ? s.o : [{}]).forEach((x) => add("ops", x));
+        hitung();
+      }
+      $("addB").onclick = () => {
+        add("bahan");
+        hitung();
+      };
+      $("addO").onclick = () => {
+        add("ops");
+        hitung();
+      };
+      document.addEventListener("input", hitung);
+      const daftar = () => {
+        try {
+          return JSON.parse(localStorage.getItem("hpp-list")) || [];
+        } catch (e) {
+          return [];
+        }
+      };
+      const tulis = (l) => {
+        try {
+          localStorage.setItem("hpp-list", JSON.stringify(l));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+      function pesan(jenis, judul, isi, ya = "Oke", aksi) {
+        const d = document.createElement("dialog");
+        d.innerHTML = "<i></i><h3></h3><p></p><div></div>";
+        const i = d.querySelector("i");
+        i.className = jenis;
+        i.textContent = { sukses: "\u2713", tanya: "?", bahaya: "!" }[jenis];
+        d.querySelector("h3").textContent = judul;
+        d.querySelector("p").textContent = isi;
+        const tbl = (t, c, f) => {
+          const b = document.createElement("button");
+          b.textContent = t;
+          b.className = c;
+          b.onclick = () => {
+            d.close();
+            if (f) f();
+          };
+          d.querySelector("div").append(b);
+        };
+        if (aksi) tbl("Batal", "");
+        tbl(ya, "ya", aksi);
+        d.onclose = () => d.remove();
+        document.body.append(d);
+        d.showModal();
+      }
+      $("simpan").onclick = () => {
+        hitung();
+        if (!$("nama").value.trim() || $("hpp").textContent === "Rp0") {
+          pesan(
+            "bahaya",
+            "Data belum lengkap",
+            "Isi nama produk, biaya, dan jumlah produk jadi.",
+          );
+          return;
+        }
+        const lama = curId;
+        curId = curId || String(Date.now());
+        const p = {
+          id: curId,
+          data: data(),
+          hpp: $("hpp").textContent,
+          harga: [0, 1, 2].map((i) => $("j" + i).textContent),
+        };
+        if (!tulis([p, ...daftar().filter((x) => x.id !== curId)])) {
+          curId = lama;
+          pesan("bahaya", "Gagal menyimpan", "Data belum tersimpan.");
+          return;
+        }
+        hitung();
+        pesan(
+          "sukses",
+          "Berhasil disimpan",
+          p.data.n + " ada di halaman Tersimpan.",
+        );
+      };
+      function belumSimpan() {
+        const d = data(),
+          x = daftar().find((p) => p.id === curId);
+        if (x) return JSON.stringify(x.data) !== JSON.stringify(d);
+        return !!(
+          d.n ||
+          d.q ||
+          d.b.some((b) => b.n || b.h) ||
+          d.o.some((o) => o.h)
+        );
+      }
+      $("reset").onclick = () => {
+        const baru = () => {
+          muat({ m: [0, 1, 2].map((i) => $("m" + i).value) });
+          scrollTo(0, 0);
+        };
+        const d = data();
+        if (d.n || d.q || d.b.some((b) => b.n || b.h) || d.o.some((o) => o.h))
+          pesan(
+            "tanya",
+            "Buat produk baru?",
+            belumSimpan()
+              ? "Isian ini belum disimpan dan akan hilang."
+              : "Isian di layar akan dikosongkan. Data tersimpan tetap aman.",
+            "Ya, kosongkan",
+            baru,
+          );
+        else baru();
+      };
+      let s = {};
+      try {
+        s = JSON.parse(localStorage.getItem("hpp")) || {};
+      } catch (e) {}
+      muat(s);
+      addEventListener("pageshow", (e) => {
+        if (e.persisted) location.reload();
+      });
+    </script>
+  </body>
+</html>

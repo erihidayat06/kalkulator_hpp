@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Produk tersimpan</title>
+    <meta
+      name="claude:search"
+      content="Kalkulator HPP (harga pokok produksi) per produk. Isi nama produk, bahan, biaya operasional, dan jumlah hasil produksi untuk melihat modal per satuan."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3ef;
+        --card: #fff;
+        --ink: #14332b;
+        --mut: #52685f;
+        --line: #c5d3cb;
+        --acc: #14664f;
+        --hi: #ffd257;
+        --hiink: #14332b;
+        box-sizing: border-box;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #0f1d19;
+          --card: #172a24;
+          --ink: #e6f1eb;
+          --mut: #9db5aa;
+          --line: #31493f;
+          --acc: #6fd0ae;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1d19;
+        --card: #172a24;
+        --ink: #e6f1eb;
+        --mut: #9db5aa;
+        --line: #31493f;
+        --acc: #6fd0ae;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 "Bricolage Grotesque",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        padding: calc(env(safe-area-inset-top, 0px) + 40px) 16px 16px;
+      }
+      header > div {
+        max-width: 608px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      main {
+        max-width: 640px;
+        margin: auto;
+        padding: 0 16px 40px;
+      }
+      h2 {
+        font-size: 1.05rem;
+        margin: 0 0 10px;
+      }
+      section {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .jual {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        margin-top: 10px;
+        border-radius: 14px;
+        color: #fff;
+        background: #1d5fa8;
+      }
+      .jual:nth-of-type(2) {
+        background: #14664f;
+      }
+      .jual:nth-of-type(3) {
+        background: #8a3b8f;
+      }
+      .jual label {
+        color: #fff;
+        font-weight: 800;
+      }
+      .jual input {
+        background: #fff;
+        color: #14332b;
+        border: 0;
+      }
+      .jual div {
+        text-align: right;
+        min-width: 0;
+      }
+      .jual b {
+        display: block;
+        font-size: 1.6rem;
+        overflow-wrap: anywhere;
+      }
+      .jual small {
+        display: inline-block;
+        background: #fff;
+        color: #14332b;
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 8px;
+        padding: 5px 10px;
+        margin-top: 4px;
+      }
+      .jual small:empty {
+        display: none;
+      }
+      #addB,
+      #addO,
+      #reset {
+        width: 100%;
+        min-height: 48px;
+      }
+      #addB,
+      #addO {
+        border-style: dashed;
+      }
+      #reset {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      .sub {
+        color: var(--acc);
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--mut);
+      }
+      input,
+      select {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 12px;
+        min-height: 48px;
+        margin-top: 4px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--acc);
+        outline-offset: 1px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 10px;
+        padding: 12px 0;
+        border-top: 1px dashed var(--line);
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        grid-column: 1/-1;
+      }
+      button {
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 8px 14px;
+        border: 1px solid var(--acc);
+        background: none;
+        color: var(--acc);
+      }
+      .del {
+        border: 0;
+        padding: 4px;
+        font-weight: 500;
+        color: var(--mut);
+      }
+      #hasil {
+        background: var(--hi);
+        color: var(--hiink);
+        border: 0;
+      }
+      #hasil div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 3px 0;
+      }
+      #hpp {
+        display: block;
+        font-size: 2.4rem;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        letter-spacing: -0.02em;
+        font-size: 1.8rem;
+      }
+      section {
+        border-radius: 22px;
+        padding: 20px 16px;
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 30px -18px rgba(10, 50, 40, 0.35);
+      }
+      input,
+      select {
+        background: var(--bg);
+        border-color: transparent;
+        border-radius: 14px;
+      }
+      button {
+        border-radius: 999px;
+      }
+      #hasil {
+        background: linear-gradient(135deg, #14332b, #1d6b55);
+        color: #fff;
+        border: 0;
+      }
+      #hpp {
+        font-size: 2.8rem;
+        letter-spacing: -0.03em;
+      }
+      .jual {
+        border-radius: 20px;
+        padding: 18px 16px;
+        background: linear-gradient(135deg, #d93636, #a81f2d);
+      }
+      .jual:nth-of-type(2) {
+        background: linear-gradient(135deg, #ffd84d, #ffb81f);
+        color: #2b2100;
+      }
+      .jual:nth-of-type(2) label {
+        color: #2b2100;
+      }
+      .jual:nth-of-type(3) {
+        background: linear-gradient(135deg, #15803d, #0d5c2e);
+      }
+      .jual small {
+        border-radius: 999px;
+        padding: 5px 14px;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      nav button {
+        flex: 1;
+        min-height: 44px;
+      }
+      nav button[aria-pressed="true"] {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      #simpanan b {
+        font-size: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      #simpanan p {
+        margin: 6px 0 12px;
+        white-space: pre-line;
+      }
+      #simpanan button {
+        margin-right: 8px;
+      }
+      nav a {
+        flex: 1;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 800;
+        padding: 10px;
+        border-radius: 999px;
+        border: 1px solid var(--acc);
+        color: var(--acc);
+      }
+      nav a[aria-current] {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: 0;
+        gap: 0;
+        z-index: 5;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+      }
+      nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 0;
+        font-size: 0.8rem;
+        color: var(--mut);
+      }
+      nav a[aria-current] {
+        background: none;
+        color: var(--acc);
+      }
+      nav svg {
+        width: 56px;
+        height: 30px;
+        padding: 4px 17px;
+        border-radius: 999px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      nav a[aria-current] svg {
+        background: rgba(31, 160, 120, 0.18);
+      }
+      main {
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
+      }
+      h1 {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
+        margin-bottom: 16px;
+      }
+      #simpanan .nama {
+        display: block;
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .modal {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin: 8px 0 4px;
+        color: var(--mut);
+        font-size: 0.9rem;
+      }
+      .modal strong {
+        font-size: 1.25rem;
+        color: var(--ink);
+      }
+      .tier {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        margin-top: 8px;
+        border-radius: 14px;
+        border-left: 6px solid #d93636;
+        background: var(--bg);
+      }
+      .tier.t1 {
+        border-color: #f5b400;
+      }
+      .tier.t2 {
+        border-color: #15803d;
+      }
+      .tier span {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--mut);
+      }
+      .tier strong {
+        font-size: 1.15rem;
+      }
+      .tier div:last-child {
+        text-align: right;
+      }
+      .tier div:last-child strong {
+        color: var(--acc);
+      }
+      .aksi {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      #simpanan .aksi button {
+        flex: 1;
+        margin: 0;
+        min-height: 46px;
+      }
+      #simpanan .aksi button:first-child {
+        background: #14664f;
+        border-color: #14664f;
+        color: #fff;
+      }
+      #simpanan .aksi button:last-child {
+        border-color: var(--line);
+        color: var(--mut);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Produk tersimpan</h1>
+      <nav>
+        <a href="index.html"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="18" rx="2" />
+            <path
+              d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"
+            /></svg
+          >Kalkulator</a
+        ><a href="simpan.html" aria-current="page"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z" /></svg
+          >Tersimpan</a
+        >
+      </nav>
+      <div id="simpanan"></div>
+    </main>
+    <script>
+      const ambil = (k, d) => {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || d;
+        } catch (e) {
+          return d;
+        }
+      };
+      const tulis = (k, v) => {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      };
+      const daftar = () => ambil("hpp-list", []);
+      function belumSimpan() {
+        const d = ambil("hpp", null);
+        if (!d) return false;
+        const x = daftar().find((p) => p.id === d.id);
+        if (x) return JSON.stringify(x.data) !== JSON.stringify(d);
+        return !!(
+          d.n ||
+          d.q ||
+          (d.b || []).some((b) => b.n || b.h) ||
+          (d.o || []).some((o) => o.h)
+        );
+      }
+      function el(tag, teks = "", cls = "") {
+        const e = document.createElement(tag);
+        e.textContent = teks;
+        e.className = cls;
+        return e;
+      }
+      function tombol(teks, aksi) {
+        const b = document.createElement("button");
+        b.textContent = teks;
+        b.onclick = () => aksi(b);
+        return b;
+      }
+      function tampil() {
+        const l = daftar(),
+          box = document.getElementById("simpanan");
+        box.textContent = l.length ? "" : "Belum ada produk tersimpan.";
+        l.forEach((p) => {
+          const s = el("section"),
+            n = el("b", p.data.n, "nama"),
+            m = el("div", "", "modal");
+          const angka = (t) => +String(t).replace(/\D/g, ""),
+            hpp = angka(p.hpp);
+          m.append(el("span", "Modal (HPP) per produk"), el("strong", p.hpp));
+          s.append(n, m);
+          ["Hemat", "Standar", "Premium"].forEach((nama, k) => {
+            const jual = angka(p.harga[k]),
+              untung = jual - hpp,
+              r = el("div", "", "tier t" + k),
+              kiri = el("div"),
+              kanan = el("div");
+            kiri.append(el("span", nama), el("strong", p.harga[k]));
+            kanan.append(
+              el("strong", "+Rp" + untung.toLocaleString("id-ID")),
+              el(
+                "span",
+                "Margin " +
+                  (jual ? Math.round((untung / jual) * 100) : 0) +
+                  "%",
+              ),
+            );
+            r.append(kiri, kanan);
+            s.append(r);
+          });
+          const aksi = el("div", "", "aksi");
+          s.append(aksi);
+          aksi.append(
+            tombol("Buka", () => {
+              const d = ambil("hpp", {});
+              if ((d.id === p.id && belumSimpan()) || tulis("hpp", p.data))
+                location.href = "index.html";
+            }),
+            tombol("Duplikat", (b) => {
+              const id = String(Date.now()),
+                salin = {
+                  ...p,
+                  id,
+                  data: { ...p.data, id, n: p.data.n + " (salinan)" },
+                };
+              if (tulis("hpp-list", [salin, ...daftar()])) {
+                tampil();
+                scrollTo(0, 0);
+              } else b.textContent = "Gagal";
+            }),
+            tombol("Hapus", (b) => {
+              if (b.textContent === "Hapus") {
+                b.textContent = "Tekan lagi untuk hapus";
+                return;
+              }
+              tulis(
+                "hpp-list",
+                daftar().filter((x) => x.id !== p.id),
+              );
+              tampil();
+            }),
+          );
+          box.append(s);
+        });
+      }
+      addEventListener("pageshow", tampil);
+    </script>
+  </body>
+</html>
